@@ -22,6 +22,8 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
@@ -46,6 +48,25 @@ public class MainActivity extends Activity {
     private final Map<String, WebSocket> sockets = new ConcurrentHashMap<>();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean volKeys = true;
+    private final ExecutorService bg = Executors.newSingleThreadExecutor();
+    private final ExecutorService bgHttp = Executors.newCachedThreadPool();
+    private Broadlink bl;
+
+    private void cb(String id, boolean ok, String data) {
+        js("window.__klmHub&&window.__klmHub(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(data == null ? "" : data) + ")");
+    }
+
+    private static String err(Exception e) {
+        String m = e.getMessage();
+        return m == null ? e.getClass().getSimpleName() : m;
+    }
+
+    private static int[] toIntArray(String json) throws Exception {
+        JSONArray a = new JSONArray(json);
+        int[] r = new int[a.length()];
+        for (int i = 0; i < r.length; i++) r[i] = Math.max(1, a.getInt(i));
+        return r;
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -154,6 +175,73 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setVolKeys(boolean on) { volKeys = on; }
 
+        /* HTTP umum (untuk ESP32 KLM IR Hub) dengan hasil dikembalikan */
+        @JavascriptInterface
+        public void httpReq(final String id, final String method, final String url, final String body, final String ctype) {
+            bgHttp.execute(() -> {
+                try {
+                    Request.Builder b = new Request.Builder().url(url);
+                    if ("POST".equalsIgnoreCase(method))
+                        b.post(RequestBody.create(body == null ? "" : body, MediaType.parse(ctype == null ? "application/x-www-form-urlencoded" : ctype)));
+                    OkHttpClient c = http.newBuilder().readTimeout(6, TimeUnit.SECONDS).callTimeout(8, TimeUnit.SECONDS).build();
+                    try (Response r = c.newCall(b.build()).execute()) {
+                        String t = r.body() != null ? r.body().string() : "";
+                        if (r.isSuccessful()) cb(id, true, t);
+                        else cb(id, false, "HTTP " + r.code() + " " + t);
+                    }
+                } catch (Exception e) {
+                    cb(id, false, err(e));
+                }
+            });
+        }
+
+        /* ===== BroadLink RM ===== */
+        @JavascriptInterface
+        public void blDiscover(final String id, final String target) {
+            bg.execute(() -> {
+                try { cb(id, true, Broadlink.discover(target, target == null || target.isEmpty() ? 3500 : 2500).toString()); }
+                catch (Exception e) { cb(id, false, err(e)); }
+            });
+        }
+
+        @JavascriptInterface
+        public void blConnect(final String id, final String ip, final String macHex, final int devtype) {
+            bg.execute(() -> {
+                try {
+                    Broadlink d = new Broadlink();
+                    d.ip = ip;
+                    d.mac = Broadlink.hex(macHex);
+                    d.devtype = devtype;
+                    d.auth();
+                    bl = d;
+                    cb(id, true, "ok");
+                } catch (Exception e) { cb(id, false, err(e)); }
+            });
+        }
+
+        @JavascriptInterface
+        public void blSend(final String id, final String patternJson, final int repeat) {
+            bg.execute(() -> {
+                try {
+                    if (bl == null) throw new Exception("BroadLink belum terhubung");
+                    int[] p = toIntArray(patternJson);
+                    try { bl.sendIr(p, repeat); }
+                    catch (Exception first) { bl.authed = false; bl.sendIr(p, repeat); }
+                    cb(id, true, "ok");
+                } catch (Exception e) { cb(id, false, err(e)); }
+            });
+        }
+
+        @JavascriptInterface
+        public void blLearn(final String id) {
+            bg.execute(() -> {
+                try {
+                    if (bl == null) throw new Exception("BroadLink belum terhubung");
+                    cb(id, true, bl.learn(20).toString());
+                } catch (Exception e) { cb(id, false, err(e)); }
+            });
+        }
+
         @JavascriptInterface
         public void wsOpen(final String id, String url) {
             try {
@@ -223,6 +311,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         for (WebSocket w : sockets.values()) w.cancel();
         sockets.clear();
+        bg.shutdownNow();
+        bgHttp.shutdownNow();
         if (web != null) web.destroy();
         super.onDestroy();
     }

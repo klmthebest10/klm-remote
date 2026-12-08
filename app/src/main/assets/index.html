@@ -33,7 +33,7 @@ button{font:inherit;color:inherit}
 .lcd .l1{display:flex;justify-content:space-between;font-size:20px;line-height:1}
 .lcd .l2{font-size:30px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lcd .l3{font-size:17px;line-height:1;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}.modes .chip{font-size:12px;padding:6px 2px;line-height:1.15}
 .chip{border:0;border-radius:10px;padding:8px 4px;background:var(--shell2);font-size:13px;font-weight:700;color:var(--lab);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);min-height:40px;cursor:pointer}
 .chip.on{background:var(--acc);color:#fff}
 .k{border:0;cursor:pointer;background:radial-gradient(circle at 50% 30%,#56524c,var(--rub) 60%,var(--rub2));color:#eee7d8;border-radius:14px;min-height:46px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #1a1917,0 5px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -64,9 +64,10 @@ button{font:inherit;color:inherit}
   <div class="top"><span class="led" id="led" aria-hidden="true"></span><span class="brandmark">KLM REMOTE</span><button class="chip" id="openSet" style="min-height:34px;padding:4px 10px" aria-label="Buka pengaturan">⚙ Atur</button></div>
   <div class="lcd" aria-live="polite"><div class="l1"><span id="lMode">IR</span><span id="lClock">--:--</span></div><div class="l2" id="lMain">SIAP</div><div class="l3" id="lSub">Pilih merk TV di Atur</div></div>
   <div class="modes" role="tablist">
-    <button class="chip" data-mode="ir" role="tab">IR Audio</button>
-    <button class="chip" data-mode="android" role="tab">IR HP</button>
-    <button class="chip" data-mode="wifi" role="tab">Wi-Fi</button>
+    <button class="chip" data-mode="android" role="tab">IR HP<br><small>bawaan</small></button>
+    <button class="chip" data-mode="hub" role="tab">Blaster<br><small>luar</small></button>
+    <button class="chip" data-mode="ir" role="tab">Dongle<br><small>audio</small></button>
+    <button class="chip" data-mode="wifi" role="tab">Wi-Fi<br><small>Smart TV</small></button>
   </div>
   <div class="row r3" style="align-items:center">
     <button class="k" data-key="input">SOURCE<small>input</small></button>
@@ -133,6 +134,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 <section class="drawer" id="drawer" aria-label="Pengaturan">
   <div class="tabs" role="tablist">
     <button class="chip on" data-tab="brand">Merk & Kode</button>
+    <button class="chip" data-tab="hub">IR Blaster</button>
     <button class="chip" data-tab="wifi">Smart TV</button>
     <button class="chip" data-tab="macro">Makro</button>
     <button class="chip" data-tab="out">Output</button>
@@ -146,12 +148,35 @@ code{font-size:13px;overflow-wrap:anywhere}
     <p class="note" id="brandNote"></p>
     <div class="btns"><button class="btn" id="autoBtn">🔍 Cari otomatis</button><button class="btn alt" id="testPw">Tes POWER</button></div>
     <p class="note">Cari otomatis: arahkan HP ke TV yang menyala. Remote mengirim kode power semua merk satu per satu. Begitu TV mati, tekan <b>TV MATI!</b>.</p>
-    <h2 style="margin-top:16px">Kode kustom (Pronto Hex)</h2>
-    <p>Untuk merk apa pun: tempel kode Pronto dari internet (mis. database remotecentral / irdb) lalu pasang ke tombol.</p>
+    <h2 style="margin-top:16px">Kode kustom</h2>
+    <p>Untuk merk apa pun: tempel <b>Pronto Hex</b> (0000 006D …) atau <b>kode NEC 8 digit</b> (mis. <code>20DF10EF</code> = POWER LG), lalu pasang ke tombol. Bisa juga direkam langsung dari remote asli lewat blaster luar.</p>
     <label for="cusKey">Tombol</label><select id="cusKey"></select>
-    <label for="cusCode">Kode Pronto</label><textarea id="cusCode" placeholder="0000 006D 0022 0002 0157 00AC 0015 0016 ..."></textarea>
-    <div class="btns"><button class="btn" id="cusSave">Simpan ke tombol</button><button class="btn alt" id="cusTest">Tes kirim</button><button class="btn alt" id="cusDel">Hapus</button></div>
+    <label for="cusCode">Kode Pronto / NEC hex</label><textarea id="cusCode" placeholder="20DF10EF  atau  0000 006D 0022 0002 0157 00AC ..."></textarea>
+    <div class="btns"><button class="btn" id="cusSave">Simpan ke tombol</button><button class="btn alt" id="cusTest">Tes kirim</button><button class="btn alt" id="cusDel">Hapus</button><button class="btn alt" id="cusLearn">🎓 Rekam dari remote asli</button></div>
     <ul class="list" id="cusList"></ul>
+  </div>
+
+  <div class="card" data-pane="hub" hidden>
+    <h2>IR blaster luar</h2>
+    <p>Untuk HP tanpa IR blaster bawaan. HP mengirim perintah lewat Wi-Fi ke alat ini, lalu alat memancarkan infra merah ke sensor TV (biasanya di bingkai bawah, sering pojok kanan bawah).</p>
+    <label for="hubType">Alat</label>
+    <select id="hubType"><option value="esp32">ESP32 + LED IR (KLM IR Hub)</option><option value="broadlink">BroadLink RM4 Mini / RM Mini 3</option></select>
+    <div id="hubEsp">
+      <label for="hubIp">Alamat ESP32</label>
+      <input id="hubIp" placeholder="192.168.4.1" autocomplete="off" inputmode="url">
+      <p class="note">Mode hotspot: sambung HP ke Wi-Fi <b>KLM-IR-Hub</b> (sandi <code>klmremote</code>), alamatnya <code>192.168.4.1</code>. Kalau sudah tersambung Wi-Fi rumah, pakai IP dari router atau <code>klm-ir.local</code>.</p>
+    </div>
+    <div id="hubBl" hidden>
+      <div class="btns"><button class="btn" id="blFind">🔍 Cari BroadLink</button></div>
+      <label for="blIp">Atau IP BroadLink</label>
+      <input id="blIp" placeholder="192.168.1.50" autocomplete="off" inputmode="decimal">
+      <div class="btns"><button class="btn alt" id="blIpGo">Hubungkan ke IP ini</button></div>
+      <ul class="list" id="blList"></ul>
+      <p class="note">BroadLink harus sudah tersambung Wi-Fi lewat aplikasi BroadLink, dan HP satu jaringan. Kalau gagal terhubung, matikan "Kunci perangkat" (Lock device) di aplikasi BroadLink. Fitur ini hanya ada di versi APK.</p>
+    </div>
+    <div class="btns"><button class="btn" id="hubTest">Tes koneksi</button><button class="btn warn" id="hubPw">Kirim POWER 20DF10EF</button></div>
+    <p class="note" id="hubStat">Belum dites.</p>
+    <p class="note">Tips posisi: arahkan LED/BroadLink lurus ke sensor TV, jarak 1–5 m, tanpa terhalang. ESP32 bisa ditempel di bawah TV menghadap sensor, jadi HP bisa dipakai dari kamar mana saja.</p>
   </div>
 
   <div class="card" data-pane="wifi" hidden>
@@ -201,7 +226,8 @@ code{font-size:13px;overflow-wrap:anywhere}
     <h2>Cara pakai</h2>
     <p><b>TV jadul (tabung/LED biasa)</b> → mode IR. Pilih merk atau cari otomatis. Butuh dongle IR audio, atau HP ber-IR blaster dengan versi APK.</p>
     <p><b>Smart TV</b> → mode Wi-Fi. Samsung: buka dulu <code>https://IP-TV:8002</code> di browser HP, terima sertifikat, lalu hubungkan dan pilih "Izinkan" di TV.</p>
-    <p><b>TV jadul, langkah cepat</b>: 1) Pilih mode <b>IR HP</b> (HP ber-IR blaster) atau <b>IR Audio</b> (dongle). 2) Arahkan ujung atas HP ke TV, jarak 1–4 m. 3) Atur › Merk & Kode › <b>Cari otomatis</b>. 4) Kalau ada tombol yang tidak jalan, pakai kode Pronto.</p>
+    <p><b>HP tanpa IR blaster?</b> Pakai <b>Blaster luar</b>: ESP32 + LED IR (± Rp 50 rb, firmware KLM IR Hub) atau BroadLink RM4 Mini. Atur di tab IR Blaster. Alternatif termurah: dongle IR colokan audio/USB-C (mode Dongle).</p>
+    <p><b>TV jadul, langkah cepat</b>: 1) Pilih mode <b>IR HP</b> (HP ber-IR blaster), <b>Blaster luar</b>, atau <b>Dongle</b>. 2) Arahkan ujung atas HP ke TV, jarak 1–4 m. 3) Atur › Merk & Kode › <b>Cari otomatis</b>. 4) Kalau ada tombol yang tidak jalan, pakai kode Pronto.</p>
     <p id="httpsNote"><b>Penting</b>: mode Wi-Fi tidak berjalan di halaman claude.ai karena koneksi ke jaringan lokal diblokir. Pakai file <code>klm-remote.html</code> yang dibuka langsung di HP/PC, atau versi APK/EXE.</p>
     <p><b>Keyboard PC</b>: panah = navigasi, Enter = OK, +/− = volume, PgUp/PgDn = channel, 0–9, M = mute, P = power, Backspace = back.</p>
     <p class="note">Kode IR bawaan memakai daftar kode umum tiap merk; sebagian model bisa beda. Kalau tombol tertentu tidak jalan, isi kode Pronto kustom.</p>
@@ -262,6 +288,7 @@ const EXTRA_POWER=[[0x00,0x12],[0x00,0x1C],[0x00,0x08],[0x00,0x40],[0x01,0x0A],[
 function toPronto(sig){const code=Math.round(1e6/(sig.f*0.241246)),per=code*0.241246,d=[...sig.d,sig.gap].map(x=>Math.max(1,Math.round(x/per)));const h=n=>n.toString(16).toUpperCase().padStart(4,'0');return['0000',h(code),h(d.length/2),'0000',...d.map(h)].join(' ')}
 function framesPattern(sig,reps){const n=Math.max(reps,sig.minRep||1),p=[];for(let r=0;r<n;r++){p.push(...sig.d);if(r<n-1)p.push(sig.gap)}return p}
 function pronto(hex){const w=hex.trim().split(/\s+/).map(x=>parseInt(x,16));if(w.length<6||w.some(isNaN)||w[0]!==0)throw new Error('Kode Pronto tidak valid (harus diawali 0000)');const per=w[1]*0.241246,f=Math.round(1e6/per),n1=w[2],n2=w[3];let s=4,cnt=n1;if(!n1){cnt=n2}const d=w.slice(s,s+cnt*2).map(x=>Math.round(x*per));if(d.length<2)throw new Error('Kode Pronto terlalu pendek');const gap=d.pop();return{f,d,gap:Math.max(gap,8000)}}
+function parseCode(str){const t=String(str||'').trim().replace(/^0x/i,'').replace(/\s+/g,' ');if(/^[0-9a-f]{8}$/i.test(t)){const v=parseInt(t,16)>>>0,bits=[];for(let k=31;k>=0;k--)bits.push((v>>>k)&1);return{f:38000,d:pulseDist([9000,4500],bits,560,560,1690),gap:40000}}if(/^[0-9a-f]{4}( [0-9a-f]{4})+$/i.test(t))return pronto(t);throw new Error('Kode tidak dikenal: pakai Pronto (0000 …) atau NEC 8 digit (20DF10EF)')}
 
 /* ---------- Output IR lewat audio (dongle 2 LED) ---------- */
 let actx=null;
@@ -286,13 +313,29 @@ let mode=store.get('mode','ir'),brand=store.get('brand','samsung'),custom=store.
 function hasBlaster(){const b=window.AndroidIR||window.KLMIR;try{return !!(b&&b.transmit&&(!b.has||b.has()))}catch(e){return false}}
 function lcd(main,sub){$('#lMain').textContent=main;if(sub!=null)$('#lSub').textContent=sub}
 function blink(){const l=$('#led');l.classList.add('on');setTimeout(()=>l.classList.remove('on'),140)}
-function setModeLabel(){$('#lMode').textContent=mode==='wifi'?'WIFI·'+($('#netType').value||'').toUpperCase():(mode==='android'?'IR·HP·':'IR·')+(BRANDS[brand]?BRANDS[brand].name.split(' ')[0].toUpperCase():'')}
+function setModeLabel(){$('#lMode').textContent=mode==='wifi'?'WIFI·'+($('#netType').value||'').toUpperCase():(mode==='android'?'IR·HP·':mode==='hub'?(hub.type==='broadlink'?'BL·':'ESP·'):'IR·')+(BRANDS[brand]?BRANDS[brand].name.split(' ')[0].toUpperCase():'')}
 function clock(){const d=new Date();$('#lClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 setInterval(clock,10000);clock();
 
 /* ---------- Kirim IR ---------- */
-function irSignal(key,b){if(custom[key])return pronto(custom[key]);const B=BRANDS[b||brand];if(!B||B.keys[key]==null)return null;return encode(B.proto,B.addr,B.keys[key])}
-function sendIR(sig){const reps=+$('#rep').value;if(mode==='android')sendAndroid(sig,reps);else playIR(sig,reps)}
+function irSignal(key,b){if(custom[key])return parseCode(custom[key]);const B=BRANDS[b||brand];if(!B||B.keys[key]==null)return null;return encode(B.proto,B.addr,B.keys[key])}
+function sendIR(sig){const reps=+$('#rep').value;let r;if(mode==='hub')r=sendHub(sig,reps);else if(mode==='android')sendAndroid(sig,reps);else playIR(sig,reps);if(r&&r.catch)r.catch(e=>lcd('ERROR',e.message));return r}
+/* ---------- IR blaster luar: ESP32 / BroadLink ---------- */
+const hubCbs={};let hubN=0;
+window.__klmHub=(id,ok,data)=>{const c=hubCbs[id];if(!c)return;delete hubCbs[id];ok?c.res(data):c.rej(new Error(data||'gagal'))};
+function nativeCall(fn,...args){return new Promise((res,rej)=>{if(!window.KLMNet||!window.KLMNet[fn])return rej(new Error('Fitur ini hanya ada di versi APK'));const id='h'+(++hubN);hubCbs[id]={res,rej};setTimeout(()=>{if(hubCbs[id]){delete hubCbs[id];rej(new Error('Waktu habis'))}},30000);window.KLMNet[fn](id,...args)})}
+let hub=store.get('hub',{type:'esp32',ip:'192.168.4.1',bl:null});
+const saveHub=()=>store.set('hub',hub);
+function espUrl(path){let h=(hub.ip||'192.168.4.1').trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');return 'http://'+h+path}
+async function espReq(method,path,body){const url=espUrl(path);let txt;
+ if(NATIVE&&window.KLMNet.httpReq)txt=await nativeCall('httpReq',method,url,body||'','application/x-www-form-urlencoded');
+ else{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(url,{method,body:body||undefined,headers:body?{'Content-Type':'application/x-www-form-urlencoded'}:undefined,signal:ctl.signal});txt=await r.text()}catch(e){throw new Error(location.protocol==='https:'?'Diblokir halaman https — pakai APK / file lokal':'ESP32 tidak terjangkau ('+(hub.ip||'')+')')}finally{clearTimeout(tm)}}
+ try{return JSON.parse(txt)}catch(e){return{ok:true,raw:txt}}}
+let blReady=false;
+async function blEnsure(){if(blReady)return;if(!hub.bl)throw new Error('Pilih BroadLink dulu di Atur › IR Blaster');await nativeCall('blConnect',hub.bl.ip,hub.bl.mac,hub.bl.devtype);blReady=true}
+async function sendHub(sig,reps){const pat=framesPattern(sig,reps).map(x=>Math.max(1,Math.min(65000,Math.round(x))));
+ if(hub.type==='broadlink'){await blEnsure();await nativeCall('blSend',JSON.stringify(pat),0);return}
+ const j=await espReq('POST','/raw','freq='+sig.f+'&data='+pat.join(','));if(j&&j.ok===false)throw new Error(j.err||'ESP32 menolak')}
 
 /* ---------- Wi-Fi Smart TV ---------- */
 const SAMS={power:'KEY_POWER',input:'KEY_SOURCE',mute:'KEY_MUTE',volup:'KEY_VOLUP',voldn:'KEY_VOLDOWN',chup:'KEY_CHUP',chdn:'KEY_CHDOWN',home:'KEY_HOME',menu:'KEY_MENU',guide:'KEY_GUIDE',up:'KEY_UP',down:'KEY_DOWN',left:'KEY_LEFT',right:'KEY_RIGHT',ok:'KEY_ENTER',back:'KEY_RETURN',exit:'KEY_EXIT',info:'KEY_INFO',red:'KEY_RED',green:'KEY_GREEN',yellow:'KEY_YELLOW',blue:'KEY_CYAN',play:'KEY_PLAY',pause:'KEY_PAUSE',stop:'KEY_STOP',rew:'KEY_REWIND',ff:'KEY_FF',dash:'KEY_PLUS100',prech:'KEY_PRECH'};
@@ -362,6 +405,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Mode ---------- */
 function setMode(m){mode=m;store.set('mode',m);if(window.KLMNet&&window.KLMNet.setVolKeys)window.KLMNet.setVolKeys(store.get('volKeys',true)&&m!=='ir');$$('[data-mode]').forEach(c=>{c.classList.toggle('on',c.dataset.mode===m);c.setAttribute('aria-selected',c.dataset.mode===m)});setModeLabel();
  if(m==='android'){const has=!!((window.AndroidIR||window.KLMIR)||{}).transmit;lcd(has?'IR HP SIAP':'IR HP',has?'IR blaster terdeteksi':'Butuh versi APK')}
+ else if(m==='hub'){lcd('BLASTER LUAR',hub.type==='broadlink'?(hub.bl?'BroadLink '+hub.bl.ip:'Pilih BroadLink di Atur'):'ESP32 '+(hub.ip||'192.168.4.1'))}
  else if(m==='wifi'){lcd('WI-FI',$('#netIp').value?'Hubungkan di Atur › Smart TV':'Isi IP TV di Atur › Smart TV')}
  else lcd('IR AUDIO','Colok dongle IR, volume maks')}
 $$('[data-mode]').forEach(c=>c.addEventListener('click',()=>setMode(c.dataset.mode)));
@@ -379,10 +423,10 @@ $('#testPw').addEventListener('click',()=>{if(mode==='wifi')setMode('ir');press(
 
 /* ---------- Cari otomatis ---------- */
 let auto=null;
-$('#autoBtn').addEventListener('click',()=>{if(mode==='wifi')setMode(hasBlaster()?'android':'ir');
+$('#autoBtn').addEventListener('click',()=>{if(mode==='wifi')setMode(hasBlaster()?'android':'hub');
  const list=[...Object.keys(BRANDS).map(b=>({b,name:BRANDS[b].name,sig:()=>encode(BRANDS[b].proto,BRANDS[b].addr,BRANDS[b].keys.power)})),...EXTRA_POWER.map(([a,c],k)=>({x:true,name:`Kandidat lain ${k+1} (NEC ${a.toString(16)}/${c.toString(16)})`,sig:()=>encode('nec',a,c)}))];
  let i=0;$('#ov').classList.add('show');$('#ovT').textContent='Mencari kode…';
- const step=()=>{const it=list[i%list.length];$('#ovB').textContent=`${(i%list.length)+1} / ${list.length}`;$('#ovP').textContent=it.name;try{sendIR(it.sig());blink()}catch(e){$('#ovP').textContent=e.message}auto.cur=it;i++};
+ const step=()=>{const it=list[i%list.length];$('#ovB').textContent=`${(i%list.length)+1} / ${list.length}`;$('#ovP').textContent=it.name;try{const r=sendIR(it.sig());if(r&&r.catch)r.catch(e=>$('#ovP').textContent=e.message);blink()}catch(e){$('#ovP').textContent=e.message}auto.cur=it;i++};
  auto={cur:null,iv:setInterval(step,2500)};step()});
 function stopAuto(){if(auto)clearInterval(auto.iv);$('#ov').classList.remove('show')}
 $('#ovYes').addEventListener('click',()=>{const it=auto&&auto.cur;if(it){if(it.x){custom.power=toPronto(it.sig());store.set('custom',custom);renderCus();lcd('KETEMU!','Power disimpan; tombol lain isi via Pronto')}else{brand=it.b;store.set('brand',brand);$('#brandSel').value=brand;brandNote();setModeLabel();lcd('KETEMU!',BRANDS[brand].name)}}stopAuto()});
@@ -393,8 +437,8 @@ $('#cusKey').innerHTML=Object.entries(KEYNAME).map(([k,n])=>`<option value="${k}
 function renderCus(){const e=Object.keys(custom);$('#cusList').innerHTML=e.length?e.map(k=>`<li><span>${KEYNAME[k]||k}</span><code>${custom[k].slice(0,24).replace(/[<>&]/g,'')}…</code></li>`).join(''):'<li><span class="note">Belum ada kode kustom.</span></li>'}
 renderCus();
 $('#cusKey').addEventListener('change',()=>{$('#cusCode').value=custom[$('#cusKey').value]||''});
-$('#cusSave').addEventListener('click',()=>{try{const c=$('#cusCode').value.trim();pronto(c);custom[$('#cusKey').value]=c;store.set('custom',custom);renderCus();lcd('TERSIMPAN',KEYNAME[$('#cusKey').value]+' kustom')}catch(e){lcd('ERROR',e.message)}});
-$('#cusTest').addEventListener('click',()=>{try{if(mode==='wifi')setMode('ir');sendIR(pronto($('#cusCode').value));blink();lcd('TES KIRIM','Pronto kustom')}catch(e){lcd('ERROR',e.message)}});
+$('#cusSave').addEventListener('click',()=>{try{const c=$('#cusCode').value.trim();parseCode(c);custom[$('#cusKey').value]=c;store.set('custom',custom);renderCus();lcd('TERSIMPAN',KEYNAME[$('#cusKey').value]+' kustom')}catch(e){lcd('ERROR',e.message)}});
+$('#cusTest').addEventListener('click',()=>{try{if(mode==='wifi')setMode('ir');sendIR(parseCode($('#cusCode').value));blink();lcd('TES KIRIM','kode kustom')}catch(e){lcd('ERROR',e.message)}});
 $('#cusDel').addEventListener('click',()=>{delete custom[$('#cusKey').value];store.set('custom',custom);$('#cusCode').value='';renderCus();lcd('DIHAPUS',KEYNAME[$('#cusKey').value])});
 
 /* ---------- Smart TV ---------- */
@@ -429,10 +473,27 @@ $('#sleepBtn').addEventListener('click',()=>{const cur=+$('#sleepMin').value,nx=
 const rp=store.get('rep',null);if(rp)$('#rep').value=rp;$('#rep').addEventListener('change',e=>store.set('rep',e.target.value));
 $('#bridgeStat').textContent=((window.AndroidIR||window.KLMIR)||{}).transmit?'✓ IR blaster terdeteksi di perangkat ini.':'IR blaster belum terdeteksi di halaman ini.';
 
-window.__klmPress=k=>press(k,true);window.__klmHttpErr=m=>netStat('TV tidak merespons: '+m);
+window.__klmPress=k=>press(k,true);
+/* ---------- Panel IR Blaster ---------- */
+function hubStat(t){$('#hubStat').textContent=t}
+function hubView(){$('#hubType').value=hub.type;$('#hubIp').value=hub.ip||'';$('#hubEsp').hidden=hub.type!=='esp32';$('#hubBl').hidden=hub.type!=='broadlink';if(hub.bl)$('#blIp').value=hub.bl.ip;setModeLabel()}
+hubView();
+$('#hubType').addEventListener('change',e=>{hub.type=e.target.value;saveHub();blReady=false;hubView();if(mode==='hub')setMode('hub')});
+$('#hubIp').addEventListener('change',e=>{hub.ip=e.target.value.trim();saveHub();setModeLabel()});
+function blRender(list){$('#blList').innerHTML=list.length?list.map((d,i)=>`<li><span>${String(d.name||'BroadLink').replace(/[<>&]/g,'')}<br><span class="note">${String(d.ip).replace(/[<>&]/g,'')} · tipe 0x${Number(d.devtype).toString(16)}</span></span><button class="btn" data-bl="${i}" style="margin:0">Pakai</button></li>`).join(''):'<li><span class="note">Tidak ditemukan. Cek HP satu Wi-Fi dengan BroadLink.</span></li>';$('#blList').onclick=e=>{const b=e.target.closest('[data-bl]');if(b)blUse(list[+b.dataset.bl])}}
+async function blUse(d){hubStat('Menghubungkan ke '+d.ip+'…');try{hub.bl={ip:d.ip,mac:d.mac,devtype:d.devtype,name:d.name};saveHub();blReady=false;await blEnsure();hubStat('✓ Terhubung ke BroadLink '+d.ip);$('#blIp').value=d.ip;setMode('hub')}catch(e){hubStat('Gagal: '+e.message)}}
+$('#blFind').addEventListener('click',async()=>{hubStat('Mencari BroadLink di jaringan…');try{const l=JSON.parse(await nativeCall('blDiscover',''));blRender(l);hubStat(l.length+' perangkat ditemukan')}catch(e){hubStat('Gagal: '+e.message)}});
+$('#blIpGo').addEventListener('click',async()=>{const ip=$('#blIp').value.trim();if(!ip)return hubStat('Isi IP dulu');hubStat('Menghubungi '+ip+'…');try{const l=JSON.parse(await nativeCall('blDiscover',ip));if(!l.length)throw new Error('tidak ada jawaban dari '+ip);blUse(l[0])}catch(e){hubStat('Gagal: '+e.message)}});
+$('#hubTest').addEventListener('click',async()=>{hub.ip=$('#hubIp').value.trim()||hub.ip;saveHub();hubStat('Mengetes…');try{if(hub.type==='broadlink'){blReady=false;await blEnsure();hubStat('✓ BroadLink siap ('+hub.bl.ip+')')}else{const j=await espReq('GET','/info');hubStat('✓ '+(j.name||'ESP32')+' v'+(j.ver||'?')+' · IP '+(j.ip||hub.ip)+(j.mode==='ap'?' (hotspot)':''))}setMode('hub')}catch(e){hubStat('Gagal: '+e.message)}});
+$('#hubPw').addEventListener('click',async()=>{setMode('hub');hubStat('Mengirim 20DF10EF…');try{await sendHub(parseCode('20DF10EF'),+$('#rep').value);blink();hubStat('✓ Terkirim. TV LG harus mati/nyala.');lcd('POWER','20DF10EF terkirim')}catch(e){hubStat('Gagal: '+e.message);lcd('ERROR',e.message)}});
+/* rekam dari remote asli */
+$('#cusLearn').addEventListener('click',async()=>{lcd('🎓 BELAJAR','Tekan tombol remote asli…');const key=$('#cusKey').value;
+ try{let d;if(hub.type==='broadlink'){await blEnsure();d=JSON.parse(await nativeCall('blLearn'))}else{await espReq('GET','/learn/start');const end=Date.now()+20000;while(Date.now()<end){await new Promise(r=>setTimeout(r,1000));const j=await espReq('GET','/learn/get');if(j.ok&&j.data){d=j.data;break}}if(!d)throw new Error('Tidak ada sinyal (ESP32 perlu penerima VS1838B di GPIO 14)')}
+  if(!d||d.length<4)throw new Error('Sinyal terlalu pendek');if(d.length%2===0)d=d.slice(0,-1);const code=toPronto({f:38000,d,gap:40000});$('#cusCode').value=code;custom[key]=code;store.set('custom',custom);renderCus();lcd('TEREKAM!',KEYNAME[key]+' disimpan')}
+ catch(e){lcd('ERROR',e.message)}});window.__klmHttpErr=m=>netStat('TV tidak merespons: '+m);
 if(NATIVE&&window.KLMNet.setVolKeys){const vk=$('#volKeys'),v=store.get('volKeys',true);vk.checked=v;vk.addEventListener('change',()=>{store.set('volKeys',vk.checked);window.KLMNet.setVolKeys(vk.checked&&mode!=='ir')})}else{$('#volKeysRow').hidden=true}
 if(NATIVE)$('#httpsNote').hidden=true;
-if(store.get('mode',null)==null&&hasBlaster())mode='android';
+if(store.get('mode',null)==null)mode=hasBlaster()?'android':'hub';
 setMode(mode);
 }
 </script>

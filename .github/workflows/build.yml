@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK + firmware
 
 on:
   push:
@@ -13,6 +13,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # ---------- Firmware ESP32 (KLM IR Hub) ----------
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Pasang core ESP32 + library IR
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32@2.0.17 --additional-urls $URL
+          arduino-cli lib install "IRremoteESP8266@2.8.6"
+      - name: Compile firmware
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir fwout firmware/klm-ir-hub
+      - name: Gabung jadi satu .bin (offset 0x0)
+        run: |
+          pip install esptool==4.8.1
+          CORE=$HOME/.arduino15/packages/esp32/hardware/esp32/2.0.17
+          python -m esptool --chip esp32 merge_bin -o KLM-IR-Hub-ESP32.bin \
+            --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 fwout/klm-ir-hub.ino.bootloader.bin \
+            0x8000 fwout/klm-ir-hub.ino.partitions.bin \
+            0xe000 $CORE/tools/partitions/boot_app0.bin \
+            0x10000 fwout/klm-ir-hub.ino.bin
+          ls -la KLM-IR-Hub-ESP32.bin
+
+      # ---------- APK Android ----------
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,15 +48,19 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
       - name: Rename
         run: cp app/build/outputs/apk/release/app-release.apk KLM-Remote.apk
+
       - uses: actions/upload-artifact@v4
         with:
-          name: KLM-Remote-apk
-          path: KLM-Remote.apk
-      - name: Simpan APK ke branch apk
+          name: KLM-Remote
+          path: |
+            KLM-Remote.apk
+            KLM-IR-Hub-ESP32.bin
+
+      - name: Simpan hasil ke branch apk
         run: |
-          mkdir out && cp KLM-Remote.apk out/ && cd out
+          mkdir out && cp KLM-Remote.apk KLM-IR-Hub-ESP32.bin out/ && cd out
           git init -q -b apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add KLM-Remote.apk && git commit -qm "APK ${GITHUB_SHA::7}"
+          git add . && git commit -qm "Build ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
