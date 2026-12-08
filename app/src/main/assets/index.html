@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KLM Remote</title>
+<meta name="claude:search" content="Remote TV universal bergaya jadul dengan bodi plastik krem, tombol karet, dan layar LCD hijau. Mengirim sinyal infra merah lewat dongle IR colokan audio atau IR blaster Android, serta mengontrol Smart TV lewat Wi-Fi. Ada pencarian kode otomatis, kode Pronto, makro, dan timer tidur.">
+<meta name="theme-color" content="#2a2723">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hangat, nostalgia 90-an, tapi rapi dan bisa diandalkan
+   IDEA: remote TV tabung zaman dulu — plastik krem, tombol karet, LCD hijau
+   PICTURE: remote itu sendiri, utuh, di tengah layar
+   COLOUR+TYPE: krem plastik, karet abu tua, merah power, LCD hijau; VT323 + Archivo
+   LAYOUT: satu kolom remote ≤400px, laci panel pengaturan di bawahnya */
+:root{color-scheme:light dark;--bg:light-dark(#d9d2c3,#1b1a18);--ink:light-dark(#2a2723,#ece6d8);--shell:light-dark(#e9e1cf,#3a3631);--shell2:light-dark(#cfc5ae,#2a2723);--rub:#3d3a36;--rub2:#2a2826;--lab:light-dark(#5b5347,#b9b09e);--red:#c8372d;--lcd:#9fb88a;--lcdink:#1f2b17;--acc:#2f6f8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:max(16px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.remote{max-width:380px;margin:0 auto;background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:42px 42px 60px 60px;padding:18px 20px 26px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -6px 14px rgba(0,0,0,.15),0 18px 40px rgba(0,0,0,.28)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.led{width:14px;height:14px;border-radius:50%;background:#5a1712;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.led.on{background:#ff4a3a;box-shadow:0 0 12px #ff4a3a}
+.brandmark{font-weight:800;letter-spacing:.02em;font-size:15px;color:var(--lab)}
+.lcd{background:linear-gradient(#a9c294,var(--lcd));color:var(--lcdink);font-family:VT323,monospace;border-radius:10px;padding:8px 12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);border:3px solid #22201d;margin-bottom:12px;min-height:74px}
+.lcd .l1{display:flex;justify-content:space-between;font-size:20px;line-height:1}
+.lcd .l2{font-size:30px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd .l3{font-size:17px;line-height:1;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.chip{border:0;border-radius:10px;padding:8px 4px;background:var(--shell2);font-size:13px;font-weight:700;color:var(--lab);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);min-height:40px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff}
+.k{border:0;cursor:pointer;background:radial-gradient(circle at 50% 30%,#56524c,var(--rub) 60%,var(--rub2));color:#eee7d8;border-radius:14px;min-height:46px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #1a1917,0 5px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.k:active,.k.dn{transform:translateY(3px);box-shadow:0 0 0 #1a1917,0 1px 3px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1)}
+.k:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.k small{display:block;font-size:10px;font-weight:500;opacity:.7}
+.row{display:grid;gap:10px;margin-bottom:12px}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}.r4{grid-template-columns:repeat(4,minmax(0,1fr))}.r5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pw{background:radial-gradient(circle at 50% 30%,#e5574b,var(--red) 60%,#8f231b);border-radius:50%;width:56px;height:56px;justify-self:center;box-shadow:0 3px 0 #5e1611,0 6px 10px rgba(0,0,0,.3)}
+.num .k{border-radius:50%;aspect-ratio:1.25;min-height:0;font-size:20px}
+.rock{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:12px;align-items:center;margin:4px 0 14px}
+.rk{display:grid;grid-template-rows:1fr auto 1fr;background:var(--rub2);border-radius:30px;padding:4px;box-shadow:0 3px 0 #141312}
+.rk .k{border-radius:26px;min-height:50px;box-shadow:none;font-size:20px}
+.rk span{text-align:center;font-size:11px;font-weight:800;color:#bdb4a2;padding:2px 0}
+.pad{position:relative;width:min(100%,196px);aspect-ratio:1;justify-self:center;border-radius:50%;background:var(--rub2);box-shadow:0 4px 0 #141312,0 8px 14px rgba(0,0,0,.25)}
+.pad .k{position:absolute;box-shadow:none;background:transparent;font-size:20px;border-radius:12px}
+.pad .u{top:4%;left:33%;width:34%;height:28%}.pad .d{bottom:4%;left:33%;width:34%;height:28%}
+.pad .l{left:4%;top:33%;width:28%;height:34%}.pad .r{right:4%;top:33%;width:28%;height:34%}
+.pad .ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#625d56,#45413c);box-shadow:0 2px 0 #141312;font-size:15px}
+.col{height:30px;min-height:30px;border-radius:8px}
+.cr{background:#b33b2f}.cg{background:#3c8a3f}.cy{background:#c9a227;color:#222}.cb{background:#2f62a8}
+.sec{font-size:11px;font-weight:800;color:var(--lab);text-align:center;margin:2px 0 8px;letter-spacing:.04em}
+.grill{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:60%;margin:16px auto 0}
+.grill i{height:5px;border-radius:3px;background:rgba(0,0,0,.2)}
+.rec-on{outline:3px solid var(--red)}
+</style>
+<main class="remote" aria-label="Remote TV">
+  <div class="top"><span class="led" id="led" aria-hidden="true"></span><span class="brandmark">KLM REMOTE</span><button class="chip" id="openSet" style="min-height:34px;padding:4px 10px" aria-label="Buka pengaturan">⚙ Atur</button></div>
+  <div class="lcd" aria-live="polite"><div class="l1"><span id="lMode">IR</span><span id="lClock">--:--</span></div><div class="l2" id="lMain">SIAP</div><div class="l3" id="lSub">Pilih merk TV di Atur</div></div>
+  <div class="modes" role="tablist">
+    <button class="chip" data-mode="ir" role="tab">IR Audio</button>
+    <button class="chip" data-mode="android" role="tab">IR HP</button>
+    <button class="chip" data-mode="wifi" role="tab">Wi-Fi</button>
+  </div>
+  <div class="row r3" style="align-items:center">
+    <button class="k" data-key="input">SOURCE<small>input</small></button>
+    <button class="k pw" data-key="power" aria-label="Power">⏻</button>
+    <button class="k" data-key="mute">🔇<small>mute</small></button>
+  </div>
+  <div class="row r3 num">
+    <button class="k" data-key="n1">1</button><button class="k" data-key="n2">2</button><button class="k" data-key="n3">3</button>
+    <button class="k" data-key="n4">4</button><button class="k" data-key="n5">5</button><button class="k" data-key="n6">6</button>
+    <button class="k" data-key="n7">7</button><button class="k" data-key="n8">8</button><button class="k" data-key="n9">9</button>
+    <button class="k" data-key="dash" style="font-size:14px">-/--</button><button class="k" data-key="n0">0</button><button class="k" data-key="prech" style="font-size:12px">PRE<br>CH</button>
+  </div>
+  <div class="rock">
+    <div class="rk"><button class="k" data-key="volup" data-hold aria-label="Volume naik">+</button><span>VOL</span><button class="k" data-key="voldn" data-hold aria-label="Volume turun">−</button></div>
+    <div class="row" style="margin:0;gap:10px">
+      <button class="k" data-key="home">⌂ HOME</button>
+      <button class="k" data-key="menu">MENU</button>
+      <button class="k" data-key="guide">GUIDE</button>
+    </div>
+    <div class="rk"><button class="k" data-key="chup" data-hold aria-label="Channel naik">▲</button><span>CH</span><button class="k" data-key="chdn" data-hold aria-label="Channel turun">▼</button></div>
+  </div>
+  <div class="row r3" style="align-items:center;grid-template-columns:1fr auto 1fr">
+    <div class="row" style="margin:0"><button class="k" data-key="back">↩ BACK</button><button class="k" data-key="info">INFO</button></div>
+    <div class="pad">
+      <button class="k u" data-key="up" data-hold aria-label="Atas">▲</button>
+      <button class="k l" data-key="left" data-hold aria-label="Kiri">◀</button>
+      <button class="k ok" data-key="ok">OK</button>
+      <button class="k r" data-key="right" data-hold aria-label="Kanan">▶</button>
+      <button class="k d" data-key="down" data-hold aria-label="Bawah">▼</button>
+    </div>
+    <div class="row" style="margin:0"><button class="k" data-key="exit">EXIT</button><button class="k" data-key="sleep" id="sleepBtn">SLEEP</button></div>
+  </div>
+  <div class="row r4"><button class="k col cr" data-key="red" aria-label="Merah"></button><button class="k col cg" data-key="green" aria-label="Hijau"></button><button class="k col cy" data-key="yellow" aria-label="Kuning"></button><button class="k col cb" data-key="blue" aria-label="Biru"></button></div>
+  <div class="row r5">
+    <button class="k" data-key="rew" aria-label="Mundur">⏪</button><button class="k" data-key="play" aria-label="Putar">▶</button><button class="k" data-key="pause" aria-label="Jeda">⏸</button><button class="k" data-key="stop" aria-label="Stop">⏹</button><button class="k" data-key="ff" aria-label="Maju">⏩</button>
+  </div>
+  <div class="row r3">
+    <button class="k" data-key="youtube" style="font-size:13px">YouTube</button>
+    <button class="k" data-key="netflix" style="font-size:13px">Netflix</button>
+    <button class="k" id="macroBtn" style="font-size:13px">MAKRO</button>
+  </div>
+  <div class="grill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</main>
+
+<style>
+.drawer{max-width:380px;margin:18px auto 0;display:none}
+.drawer.open{display:block}
+.card{background:var(--shell);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.card h2{font-size:18px;margin:0 0 8px}
+.card p{margin:6px 0;font-size:14px;color:var(--lab)}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+select,input,textarea{width:100%;font:16px Archivo,sans-serif;padding:10px;border-radius:10px;border:2px solid var(--shell2);background:light-dark(#fffaf0,#24221f);color:var(--ink);min-height:44px}
+textarea{min-height:90px;font-family:VT323,monospace;font-size:17px}
+.btn{border:0;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:800;background:var(--acc);color:#fff;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--shell2);color:var(--ink)}.btn.warn{background:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs .chip{flex:none;padding:8px 12px}
+.list{margin:8px 0 0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--shell2);font-size:14px}
+.note{font-size:12px;color:var(--lab)}
+code{font-size:13px;overflow-wrap:anywhere}
+</style>
+<section class="drawer" id="drawer" aria-label="Pengaturan">
+  <div class="tabs" role="tablist">
+    <button class="chip on" data-tab="brand">Merk & Kode</button>
+    <button class="chip" data-tab="wifi">Smart TV</button>
+    <button class="chip" data-tab="macro">Makro</button>
+    <button class="chip" data-tab="out">Output</button>
+    <button class="chip" data-tab="help">Bantuan</button>
+  </div>
+
+  <div class="card" data-pane="brand">
+    <h2>Merk TV (mode IR)</h2>
+    <label for="brandSel">Pilih merk</label>
+    <select id="brandSel"></select>
+    <p class="note" id="brandNote"></p>
+    <div class="btns"><button class="btn" id="autoBtn">🔍 Cari otomatis</button><button class="btn alt" id="testPw">Tes POWER</button></div>
+    <p class="note">Cari otomatis: arahkan HP ke TV yang menyala. Remote mengirim kode power semua merk satu per satu. Begitu TV mati, tekan <b>TV MATI!</b>.</p>
+    <h2 style="margin-top:16px">Kode kustom (Pronto Hex)</h2>
+    <p>Untuk merk apa pun: tempel kode Pronto dari internet (mis. database remotecentral / irdb) lalu pasang ke tombol.</p>
+    <label for="cusKey">Tombol</label><select id="cusKey"></select>
+    <label for="cusCode">Kode Pronto</label><textarea id="cusCode" placeholder="0000 006D 0022 0002 0157 00AC 0015 0016 ..."></textarea>
+    <div class="btns"><button class="btn" id="cusSave">Simpan ke tombol</button><button class="btn alt" id="cusTest">Tes kirim</button><button class="btn alt" id="cusDel">Hapus</button></div>
+    <ul class="list" id="cusList"></ul>
+  </div>
+
+  <div class="card" data-pane="wifi" hidden>
+    <h2>Smart TV lewat Wi-Fi</h2>
+    <p>HP dan TV harus satu jaringan Wi-Fi.</p>
+    <label for="netType">Jenis TV</label>
+    <select id="netType">
+      <option value="samsung">Samsung Smart TV (Tizen, 2016+)</option>
+      <option value="lg">LG webOS (eksperimental)</option>
+      <option value="roku">Roku / TCL Roku TV</option>
+      <option value="philips">Philips JointSpace (2011–2015, eksperimental)</option>
+    </select>
+    <label for="netIp">Alamat IP TV</label>
+    <input id="netIp" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off">
+    <div class="btns"><button class="btn" id="netConn">Hubungkan</button><button class="btn alt" id="netOff">Putus</button></div>
+    <p class="note" id="netStat">Belum terhubung.</p>
+    <p class="note" id="netHint"></p>
+  </div>
+
+  <div class="card" data-pane="macro" hidden>
+    <h2>Makro</h2>
+    <p>Rekam urutan tombol (mis. power → input → 1 → 2), lalu putar dengan satu sentuhan.</p>
+    <div class="btns"><button class="btn warn" id="recBtn">● Rekam</button><button class="btn alt" id="recStop">Selesai & simpan</button></div>
+    <label for="recName">Nama makro</label><input id="recName" placeholder="Nyalakan + MNC TV">
+    <p class="note" id="recInfo">Belum merekam.</p>
+    <ul class="list" id="macroList"></ul>
+    <h2 style="margin-top:16px">Timer tidur</h2>
+    <label for="sleepMin">Matikan TV setelah</label>
+    <select id="sleepMin"><option value="0">Mati (off)</option><option>15</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select>
+    <p class="note">Menit. Aplikasi harus tetap terbuka dan HP diarahkan ke TV.</p>
+  </div>
+
+  <div class="card" data-pane="out" hidden>
+    <h2>Output infra merah</h2>
+    <p><b>IR Audio</b>: pakai dongle IR colokan 3,5 mm / USB-C audio (yang murah, 2 LED). Volume HP harus <b>maksimal</b>.</p>
+    <label><input type="checkbox" id="invCh" style="width:auto;min-height:0"> Balik kanal kiri/kanan</label>
+    <label for="rep">Ulangi sinyal</label>
+    <select id="rep"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select>
+    <p><b>IR HP</b>: untuk HP dengan IR blaster bawaan (Xiaomi, Redmi, POCO, Infinix, dll). Butuh versi APK KLM Remote — browser tidak bisa akses IR blaster.</p>
+    <p class="note" id="bridgeStat"></p>
+    <label id="volKeysRow"><input type="checkbox" id="volKeys" style="width:auto;min-height:0"> Tombol volume HP = volume TV <span class="note">(tidak aktif di mode IR Audio, agar volume HP bisa dimaksimalkan)</span></label>
+    <label><input type="checkbox" id="vib" style="width:auto;min-height:0" checked> Getar saat tombol ditekan</label>
+    <label><input type="checkbox" id="click" style="width:auto;min-height:0" checked> Bunyi klik (mode Wi-Fi saja)</label>
+  </div>
+
+  <div class="card" data-pane="help" hidden>
+    <h2>Cara pakai</h2>
+    <p><b>TV jadul (tabung/LED biasa)</b> → mode IR. Pilih merk atau cari otomatis. Butuh dongle IR audio, atau HP ber-IR blaster dengan versi APK.</p>
+    <p><b>Smart TV</b> → mode Wi-Fi. Samsung: buka dulu <code>https://IP-TV:8002</code> di browser HP, terima sertifikat, lalu hubungkan dan pilih "Izinkan" di TV.</p>
+    <p><b>TV jadul, langkah cepat</b>: 1) Pilih mode <b>IR HP</b> (HP ber-IR blaster) atau <b>IR Audio</b> (dongle). 2) Arahkan ujung atas HP ke TV, jarak 1–4 m. 3) Atur › Merk & Kode › <b>Cari otomatis</b>. 4) Kalau ada tombol yang tidak jalan, pakai kode Pronto.</p>
+    <p id="httpsNote"><b>Penting</b>: mode Wi-Fi tidak berjalan di halaman claude.ai karena koneksi ke jaringan lokal diblokir. Pakai file <code>klm-remote.html</code> yang dibuka langsung di HP/PC, atau versi APK/EXE.</p>
+    <p><b>Keyboard PC</b>: panah = navigasi, Enter = OK, +/− = volume, PgUp/PgDn = channel, 0–9, M = mute, P = power, Backspace = back.</p>
+    <p class="note">Kode IR bawaan memakai daftar kode umum tiap merk; sebagian model bisa beda. Kalau tombol tertentu tidak jalan, isi kode Pronto kustom.</p>
+  </div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.ov.show{display:flex}
+.ov .card{max-width:340px;width:100%;text-align:center}
+.big{font-family:VT323,monospace;font-size:34px;margin:6px 0}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="card"><h2 id="ovT">Mencari kode…</h2><div class="big" id="ovB">1 / 10</div><p id="ovP">Arahkan ke TV</p>
+  <div class="btns" style="justify-content:center"><button class="btn warn" id="ovYes">TV MATI!</button><button class="btn alt" id="ovNo">Batal</button></div></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('klmr_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('klmr_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Nama tombol ---------- */
+const KEYNAME={power:'POWER',input:'SOURCE',mute:'MUTE',dash:'-/--',prech:'PRE-CH',volup:'VOL +',voldn:'VOL -',chup:'CH +',chdn:'CH -',home:'HOME',menu:'MENU',guide:'GUIDE',up:'ATAS',down:'BAWAH',left:'KIRI',right:'KANAN',ok:'OK',back:'BACK',exit:'EXIT',info:'INFO',red:'MERAH',green:'HIJAU',yellow:'KUNING',blue:'BIRU',play:'PLAY',pause:'PAUSE',stop:'STOP',rew:'REW',ff:'FF',youtube:'YOUTUBE',netflix:'NETFLIX'};
+for(let i=0;i<10;i++)KEYNAME['n'+i]=String(i);
+
+/* ---------- Database kode IR ---------- */
+const dig=(arr)=>Object.fromEntries(arr.map((v,i)=>['n'+i,v]));
+const BRANDS={
+ samsung:{name:'Samsung',proto:'samsung32',addr:0x07,keys:{power:0x02,input:0x01,mute:0x0F,volup:0x07,voldn:0x0B,chup:0x12,chdn:0x10,...dig([0x11,0x04,0x05,0x06,0x08,0x09,0x0A,0x0C,0x0D,0x0E]),dash:0x23,prech:0x13,home:0x79,menu:0x1A,guide:0x4F,up:0x60,down:0x61,left:0x65,right:0x62,ok:0x68,back:0x58,exit:0x2D,info:0x1F,red:0x6C,green:0x14,yellow:0x15,blue:0x16,play:0x47,pause:0x4A,stop:0x46,rew:0x45,ff:0x48}},
+ lg:{name:'LG / GoldStar',proto:'nec',addr:0x04,keys:{power:0x08,input:0x0B,mute:0x09,volup:0x02,voldn:0x03,chup:0x00,chdn:0x01,...dig([0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19]),dash:0x4C,prech:0x1A,home:0x7C,menu:0x43,guide:0xAB,up:0x40,down:0x41,left:0x07,right:0x06,ok:0x44,back:0x28,exit:0x5B,info:0xAA,red:0x72,green:0x71,yellow:0x63,blue:0x61,play:0xB0,pause:0xBA,stop:0xB1,rew:0x8F,ff:0x8E}},
+ sony:{name:'Sony',proto:'sirc12',addr:0x01,keys:{power:21,input:37,mute:20,volup:18,voldn:19,chup:16,chdn:17,...dig([9,0,1,2,3,4,5,6,7,8]),dash:29,prech:59,home:96,menu:96,up:116,down:117,left:52,right:51,ok:101,back:35,exit:99,info:58}},
+ panasonic:{name:'Panasonic',proto:'kaseikyo',addr:0,keys:{power:0x3D,input:0x05,mute:0x32,volup:0x20,voldn:0x21,chup:0x34,chdn:0x35,...dig([0x19,0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18]),menu:0x06,up:0x4A,down:0x4B,left:0x4E,right:0x4F,ok:0x49,back:0x2B,info:0x39}},
+ philips:{name:'Philips (RC5)',proto:'rc5',addr:0,keys:{power:12,mute:13,volup:16,voldn:17,chup:32,chdn:33,...dig([0,1,2,3,4,5,6,7,8,9]),input:56,menu:48,info:15,up:80,down:81,left:85,right:86,ok:87,exit:63}},
+ sharp:{name:'Sharp',proto:'sharp',addr:0x01,keys:{power:22,input:19,mute:23,volup:20,voldn:21,chup:17,chdn:18,...dig([10,1,2,3,4,5,6,7,8,9])}},
+ sanyo:{name:'Sanyo',proto:'nec',addr:0x38,keys:{power:0x12,mute:0x18,volup:0x0E,voldn:0x0F,chup:0x0A,chdn:0x0B,...dig([0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09])}},
+ toshiba:{name:'Toshiba',proto:'nec',addr:0x40,keys:{power:0x12,input:0x0F,mute:0x10,volup:0x1A,voldn:0x1E,chup:0x1B,chdn:0x1F,...dig([0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09])}},
+ gen1:{name:'Generik China A (Polytron/Changhong/dll — coba)',proto:'nec',addr:0x00,keys:{power:0x0A,mute:0x0F,volup:0x02,voldn:0x03,chup:0x00,chdn:0x01}},
+ gen2:{name:'Generik China B (coba)',proto:'nec',addr:0x01,keys:{power:0x12,mute:0x10,volup:0x1A,voldn:0x1E,chup:0x1B,chdn:0x1F}},
+ gen3:{name:'Generik China C (coba)',proto:'nec',addr:0x00,keys:{power:0x45,mute:0x47,volup:0x46,voldn:0x15,chup:0x40,chdn:0x19}}
+};
+
+/* ---------- Encoder protokol → [freq, durasi µs] ---------- */
+function bitsLSB(v,n){const a=[];for(let i=0;i<n;i++)a.push((v>>i)&1);return a}
+function pulseDist(hdr,bits,mark,s0,s1){const d=[...hdr];for(const b of bits){d.push(mark,b?s1:s0)}d.push(mark);return d}
+function encode(proto,addr,cmd){
+ if(proto==='nec'){const a=addr>0xFF?[addr&0xFF,addr>>8]:[addr,(~addr)&0xFF];const bits=[...bitsLSB(a[0],8),...bitsLSB(a[1],8),...bitsLSB(cmd,8),...bitsLSB((~cmd)&0xFF,8)];return{f:38000,d:pulseDist([9000,4500],bits,560,560,1690),gap:40000}}
+ if(proto==='samsung32'){const bits=[...bitsLSB(addr,8),...bitsLSB(addr,8),...bitsLSB(cmd,8),...bitsLSB((~cmd)&0xFF,8)];return{f:38000,d:pulseDist([4500,4500],bits,560,560,1690),gap:46000}}
+ if(proto==='sirc12'){const bits=[...bitsLSB(cmd,7),...bitsLSB(addr,5)];const d=[2400,600];bits.forEach(b=>d.push(b?1200:600,600));d.pop();const len=d.reduce((x,y)=>x+y,0);return{f:40000,d,gap:Math.max(45000-len,10000),minRep:3}}
+ if(proto==='sharp'){const fr=(c,e,k)=>pulseDist([],[...bitsLSB(addr,5),...bitsLSB(c,8),e,k],320,680,1680);return{f:38000,d:[...fr(cmd,1,0),40000,...fr((~cmd)&0xFF,0,1)],gap:40000}}
+ if(proto==='kaseikyo'){const by=[0x02,0x20,0x80,0x00,cmd,(0x80^0x00^cmd)&0xFF];const bits=by.flatMap(b=>bitsLSB(b,8));return{f:36700,d:pulseDist([3456,1728],bits,432,432,1296),gap:74000}}
+ if(proto==='rc5'){rc5t^=1;const bits=[1,cmd<64?1:0,rc5t];for(let i=4;i>=0;i--)bits.push((addr>>i)&1);for(let i=5;i>=0;i--)bits.push((cmd>>i)&1);const lv=[];bits.forEach(b=>{if(b)lv.push(0,1);else lv.push(1,0)});lv.shift();const d=[];let cur=lv[0],n=0;for(const l of lv){if(l===cur)n++;else{d.push(n*889);cur=l;n=1}}d.push(n*889);if(lv[lv.length-1]===0)d.pop();return{f:36000,d,gap:90000}}
+ return null;
+}
+let rc5t=0;
+/* kandidat kode POWER tambahan (NEC) untuk TV China/lokal tanpa daftar resmi */
+const EXTRA_POWER=[[0x00,0x12],[0x00,0x1C],[0x00,0x08],[0x00,0x40],[0x01,0x0A],[0x01,0x08],[0x02,0x12],[0x03,0x12],[0x08,0x0D],[0x10,0x12],[0x20,0x12],[0x80,0x0B],[0x6E,0x02],[0x7F,0x0A],[0xBF00,0x0D],[0xFB04,0x08]];
+function toPronto(sig){const code=Math.round(1e6/(sig.f*0.241246)),per=code*0.241246,d=[...sig.d,sig.gap].map(x=>Math.max(1,Math.round(x/per)));const h=n=>n.toString(16).toUpperCase().padStart(4,'0');return['0000',h(code),h(d.length/2),'0000',...d.map(h)].join(' ')}
+function framesPattern(sig,reps){const n=Math.max(reps,sig.minRep||1),p=[];for(let r=0;r<n;r++){p.push(...sig.d);if(r<n-1)p.push(sig.gap)}return p}
+function pronto(hex){const w=hex.trim().split(/\s+/).map(x=>parseInt(x,16));if(w.length<6||w.some(isNaN)||w[0]!==0)throw new Error('Kode Pronto tidak valid (harus diawali 0000)');const per=w[1]*0.241246,f=Math.round(1e6/per),n1=w[2],n2=w[3];let s=4,cnt=n1;if(!n1){cnt=n2}const d=w.slice(s,s+cnt*2).map(x=>Math.round(x*per));if(d.length<2)throw new Error('Kode Pronto terlalu pendek');const gap=d.pop();return{f,d,gap:Math.max(gap,8000)}}
+
+/* ---------- Output IR lewat audio (dongle 2 LED) ---------- */
+let actx=null;
+function playIR(sig,reps){
+ actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const sr=actx.sampleRate,half=sig.f/2,rep=Math.max(reps,sig.minRep||1);
+ const frameUs=sig.d.reduce((a,b)=>a+b,0)+sig.gap,total=Math.ceil(sr*frameUs*rep/1e6)+64;
+ const buf=actx.createBuffer(2,total,sr),L=buf.getChannelData(0),R=buf.getChannelData(1),inv=$('#invCh').checked?-1:1;
+ let i=0;for(let r=0;r<rep;r++){sig.d.forEach((us,k)=>{const n=Math.round(sr*us/1e6);if(k%2===0){for(let j=0;j<n&&i<total;j++,i++){const v=Math.sin(2*Math.PI*half*j/sr);L[i]=v*inv;R[i]=-v*inv}}else i+=n});i+=Math.round(sr*sig.gap/1e6)}
+ const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start();
+}
+function sendAndroid(sig,reps){const br=window.AndroidIR||window.KLMIR;if(!br||!br.transmit)throw new Error('IR blaster tidak ada (butuh versi APK)');if(br.has&&!br.has())throw new Error('HP ini tidak punya IR blaster');const res=String(br.transmit(sig.f,JSON.stringify(framesPattern(sig,reps))));if(res.startsWith('ERR'))throw new Error(res.slice(4))}
+/* ---------- Jembatan jaringan native (APK) ---------- */
+const NATIVE=!!window.KLMNet;const nws={};let nwsId=0;
+window.__klmWs=(id,ev,data)=>{const s=nws[id];if(!s)return;if(ev==='open'){s.readyState=1;s.onopen&&s.onopen()}else if(ev==='message'){s.onmessage&&s.onmessage({data})}else if(ev==='error'){s.readyState=3;s.onerror&&s.onerror({message:data})}else if(ev==='close'){s.readyState=3;s.onclose&&s.onclose();delete nws[id]}};
+class NWS{constructor(url){this.id='w'+(++nwsId);this.readyState=0;nws[this.id]=this;window.KLMNet.wsOpen(this.id,url)}send(t){window.KLMNet.wsSend(this.id,t)}close(){window.KLMNet.wsClose(this.id)}}
+const mkWS=url=>NATIVE?new NWS(url):new WebSocket(url);
+function httpPost(url,body,ctype){if(NATIVE){window.KLMNet.httpPost(url,body||'',ctype||'text/plain');return Promise.resolve()}return fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':ctype||'text/plain'},body:body||''})}
+
+/* ---------- Status & tampilan ---------- */
+let mode=store.get('mode','ir'),brand=store.get('brand','samsung'),custom=store.get('custom',{});
+function hasBlaster(){const b=window.AndroidIR||window.KLMIR;try{return !!(b&&b.transmit&&(!b.has||b.has()))}catch(e){return false}}
+function lcd(main,sub){$('#lMain').textContent=main;if(sub!=null)$('#lSub').textContent=sub}
+function blink(){const l=$('#led');l.classList.add('on');setTimeout(()=>l.classList.remove('on'),140)}
+function setModeLabel(){$('#lMode').textContent=mode==='wifi'?'WIFI·'+($('#netType').value||'').toUpperCase():(mode==='android'?'IR·HP·':'IR·')+(BRANDS[brand]?BRANDS[brand].name.split(' ')[0].toUpperCase():'')}
+function clock(){const d=new Date();$('#lClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+setInterval(clock,10000);clock();
+
+/* ---------- Kirim IR ---------- */
+function irSignal(key,b){if(custom[key])return pronto(custom[key]);const B=BRANDS[b||brand];if(!B||B.keys[key]==null)return null;return encode(B.proto,B.addr,B.keys[key])}
+function sendIR(sig){const reps=+$('#rep').value;if(mode==='android')sendAndroid(sig,reps);else playIR(sig,reps)}
+
+/* ---------- Wi-Fi Smart TV ---------- */
+const SAMS={power:'KEY_POWER',input:'KEY_SOURCE',mute:'KEY_MUTE',volup:'KEY_VOLUP',voldn:'KEY_VOLDOWN',chup:'KEY_CHUP',chdn:'KEY_CHDOWN',home:'KEY_HOME',menu:'KEY_MENU',guide:'KEY_GUIDE',up:'KEY_UP',down:'KEY_DOWN',left:'KEY_LEFT',right:'KEY_RIGHT',ok:'KEY_ENTER',back:'KEY_RETURN',exit:'KEY_EXIT',info:'KEY_INFO',red:'KEY_RED',green:'KEY_GREEN',yellow:'KEY_YELLOW',blue:'KEY_CYAN',play:'KEY_PLAY',pause:'KEY_PAUSE',stop:'KEY_STOP',rew:'KEY_REWIND',ff:'KEY_FF',dash:'KEY_PLUS100',prech:'KEY_PRECH'};
+const ROKU={power:'Power',input:'InputHDMI1',mute:'VolumeMute',volup:'VolumeUp',voldn:'VolumeDown',chup:'ChannelUp',chdn:'ChannelDown',home:'Home',menu:'Info',info:'Info',up:'Up',down:'Down',left:'Left',right:'Right',ok:'Select',back:'Back',exit:'Home',play:'Play',pause:'Play',rew:'Rev',ff:'Fwd',youtube:'@837',netflix:'@12'};
+const PHIL={power:'Standby',input:'Source',mute:'Mute',volup:'VolumeUp',voldn:'VolumeDown',chup:'ChannelStepUp',chdn:'ChannelStepDown',home:'Home',menu:'Home',up:'CursorUp',down:'CursorDown',left:'CursorLeft',right:'CursorRight',ok:'Confirm',back:'Back',exit:'Back',info:'Info',red:'RedColour',green:'GreenColour',yellow:'YellowColour',blue:'BlueColour',play:'PlayPause',pause:'PlayPause',stop:'Stop',rew:'Rewind',ff:'FastForward'};
+const LGBTN={home:'HOME',menu:'MENU',up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',ok:'ENTER',back:'BACK',exit:'EXIT',info:'INFO',red:'RED',green:'GREEN',yellow:'YELLOW',blue:'BLUE',dash:'DASH',guide:'GUIDE',input:'MENU'};
+const LGSSAP={power:['ssap://system/turnOff'],volup:['ssap://audio/volumeUp'],voldn:['ssap://audio/volumeDown'],chup:['ssap://tv/channelUp'],chdn:['ssap://tv/channelDown'],play:['ssap://media.controls/play'],pause:['ssap://media.controls/pause'],stop:['ssap://media.controls/stop'],rew:['ssap://media.controls/rewind'],ff:['ssap://media.controls/fastForward'],youtube:['ssap://system.launcher/launch',{id:'youtube.leanback.v4'}],netflix:['ssap://system.launcher/launch',{id:'netflix'}]};
+for(let i=0;i<10;i++){SAMS['n'+i]='KEY_'+i;ROKU['n'+i]='Lit_'+i;PHIL['n'+i]='Digit'+i;LGBTN['n'+i]=String(i)}
+let ws=null,lgPtr=null,lgMute=false,msgId=0;
+function netStat(t){$('#netStat').textContent=t}
+function netConnect(){
+ netClose();const type=$('#netType').value,ip=$('#netIp').value.trim();if(!/^[\d.]+$/.test(ip)){netStat('Isi alamat IP TV dulu.');return}
+ store.set('net',{type,ip});setModeLabel();
+ if(!NATIVE&&location.protocol==='https:')netStat('Peringatan: halaman https memblokir koneksi ke TV. Buka file HTML langsung / versi APK.');
+ if(type==='roku'||type==='philips'){netStat((type==='roku'?'Roku':'Philips')+' siap di '+ip+' (tanpa koneksi tetap). Coba tekan tombol.');return}
+ try{
+  if(type==='samsung'){const tok=store.get('samtok_'+ip,'');const url=`wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${btoa('KLM Remote')}`+(tok?'&token='+tok:'');ws=mkWS(url);netStat('Menghubungkan… cek TV, pilih Izinkan.');
+   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='ms.channel.connect'){if(m.data&&m.data.token)store.set('samtok_'+ip,m.data.token);netStat('Terhubung ke Samsung '+ip);lcd('TERHUBUNG','Samsung '+ip)}else if(m.event==='ms.channel.unauthorized')netStat('Ditolak TV. Ulangi dan pilih Izinkan.')}catch(x){}}}
+  if(type==='lg'){ws=mkWS(`ws://${ip}:3000`);netStat('Menghubungkan… terima permintaan di TV.');
+   ws.onopen=()=>{const key=store.get('lgkey_'+ip,'');ws.send(JSON.stringify({type:'register',id:'reg0',payload:{forcePairing:false,pairingType:'PROMPT','client-key':key||undefined,manifest:{manifestVersion:1,appVersion:'1.1',permissions:['LAUNCH','CONTROL_AUDIO','CONTROL_POWER','CONTROL_INPUT_TV','CONTROL_INPUT_MEDIA_PLAYBACK','CONTROL_MOUSE_AND_KEYBOARD','READ_INSTALLED_APPS','TEST_SECURE','READ_TV_CHANNEL_LIST']}}}))};
+   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='registered'){store.set('lgkey_'+ip,m.payload['client-key']);netStat('Terhubung ke LG '+ip);lcd('TERHUBUNG','LG '+ip);ws.send(JSON.stringify({id:'ptr',type:'request',uri:'ssap://com.webos.service.networkinput/getPointerInputSocket'}))}else if(m.id==='ptr'&&m.payload&&m.payload.socketPath){lgPtr=mkWS(m.payload.socketPath)}else if(m.type==='error')netStat('LG: '+m.error)}catch(x){}}}
+  ws.onerror=()=>netStat(type==='samsung'&&!NATIVE?'Gagal. Buka https://'+ip+':8002 di browser, terima sertifikat, lalu coba lagi.':'Gagal terhubung. Cek IP, Wi-Fi sama, dan buka sebagai file lokal/APK.');
+  ws.onclose=()=>{if(ws)netStat('Koneksi tertutup.')};
+ }catch(x){netStat('Diblokir browser: '+x.message)}
+}
+function netClose(){try{ws&&ws.close();lgPtr&&lgPtr.close()}catch(x){}ws=null;lgPtr=null}
+function sendNet(key){
+ const type=$('#netType').value,ip=$('#netIp').value.trim();
+ if(type==='samsung'){const c=SAMS[key];if(!c)return false;if(!ws||ws.readyState!==1)throw new Error('Belum terhubung');ws.send(JSON.stringify({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:c,Option:'false',TypeOfRemote:'SendRemoteKey'}}));return true}
+ if(type==='roku'){const c=ROKU[key];if(!c)return false;const path=c[0]==='@'?'launch/'+c.slice(1):'keypress/'+c;httpPost(`http://${ip}:8060/${path}`).catch(()=>netStat('Roku tidak merespons'));return true}
+ if(type==='philips'){const c=PHIL[key];if(!c)return false;httpPost(`http://${ip}:1925/1/input/key`,JSON.stringify({key:c}),'application/json').catch(()=>netStat('Philips tidak merespons'));return true}
+ if(type==='lg'){if(!ws||ws.readyState!==1)throw new Error('Belum terhubung');
+  if(key==='mute'){lgMute=!lgMute;ws.send(JSON.stringify({id:'m'+(++msgId),type:'request',uri:'ssap://audio/setMute',payload:{mute:lgMute}}));return true}
+  const s=LGSSAP[key];if(s){ws.send(JSON.stringify({id:'m'+(++msgId),type:'request',uri:s[0],payload:s[1]||{}}));return true}
+  const b=LGBTN[key];if(b&&lgPtr&&lgPtr.readyState===1){lgPtr.send(`type:button\nname:${b}\n\n`);return true}return false}
+ return false;
+}
+
+/* ---------- Tekan tombol ---------- */
+let recording=null;
+function beep(){if(!$('#click').checked||mode!=='wifi')return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=1800;g.gain.value=.05;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.025)}catch(x){}}
+function press(key,silent){
+ if(recording&&!silent){recording.push(key);$('#recInfo').textContent='Merekam: '+recording.map(k=>KEYNAME[k]).join(' → ')}
+ if($('#vib').checked&&navigator.vibrate)navigator.vibrate(18);
+ try{
+  let ok;
+  if(mode==='wifi'){ok=sendNet(key);beep()}
+  else{const sig=irSignal(key);if(sig){sendIR(sig);ok=true}}
+  if(ok){blink();lcd(KEYNAME[key]||key.toUpperCase(),mode==='wifi'?'terkirim via Wi-Fi':'IR '+(custom[key]?'kustom':BRANDS[brand].name))}
+  else lcd('—','Tombol '+(KEYNAME[key]||key)+' tidak tersedia')
+ }catch(e){lcd('ERROR',e.message)}
+}
+$$('[data-key]').forEach(b=>{
+ const key=b.dataset.key;if(key==='sleep')return;let t=null,iv=null;
+ const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null;b.classList.remove('dn')};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');press(key);if(b.hasAttribute('data-hold'))t=setTimeout(()=>{iv=setInterval(()=>press(key,true),180)},450)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press(key)}});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+document.addEventListener('keydown',e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest('.k,.chip,.btn'))return;
+ const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok','+':'volup','=':'volup','-':'voldn',PageUp:'chup',PageDown:'chdn',m:'mute',p:'power',Backspace:'back',Escape:'exit',h:'home'};
+ const k=/^[0-9]$/.test(e.key)?'n'+e.key:m[e.key];if(k){e.preventDefault();press(k)}
+});
+
+/* ---------- Mode ---------- */
+function setMode(m){mode=m;store.set('mode',m);if(window.KLMNet&&window.KLMNet.setVolKeys)window.KLMNet.setVolKeys(store.get('volKeys',true)&&m!=='ir');$$('[data-mode]').forEach(c=>{c.classList.toggle('on',c.dataset.mode===m);c.setAttribute('aria-selected',c.dataset.mode===m)});setModeLabel();
+ if(m==='android'){const has=!!((window.AndroidIR||window.KLMIR)||{}).transmit;lcd(has?'IR HP SIAP':'IR HP',has?'IR blaster terdeteksi':'Butuh versi APK')}
+ else if(m==='wifi'){lcd('WI-FI',$('#netIp').value?'Hubungkan di Atur › Smart TV':'Isi IP TV di Atur › Smart TV')}
+ else lcd('IR AUDIO','Colok dongle IR, volume maks')}
+$$('[data-mode]').forEach(c=>c.addEventListener('click',()=>setMode(c.dataset.mode)));
+
+/* ---------- Laci & tab ---------- */
+$('#openSet').addEventListener('click',()=>{const d=$('#drawer');d.classList.toggle('open');if(d.classList.contains('open'))d.scrollIntoView({behavior:'smooth'})});
+$$('[data-tab]').forEach(c=>c.addEventListener('click',()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===c));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==c.dataset.tab)}));
+
+/* ---------- Merk ---------- */
+$('#brandSel').innerHTML=Object.entries(BRANDS).map(([k,b])=>`<option value="${k}">${b.name}</option>`).join('');
+function brandNote(){const B=BRANDS[brand];$('#brandNote').textContent=`Protokol ${B.proto.toUpperCase()} · ${Object.keys(B.keys).length} tombol terisi`}
+$('#brandSel').value=brand;brandNote();
+$('#brandSel').addEventListener('change',e=>{brand=e.target.value;store.set('brand',brand);brandNote();setModeLabel();lcd(BRANDS[brand].name.split(' ')[0].toUpperCase(),'Merk dipilih')});
+$('#testPw').addEventListener('click',()=>{if(mode==='wifi')setMode('ir');press('power',true)});
+
+/* ---------- Cari otomatis ---------- */
+let auto=null;
+$('#autoBtn').addEventListener('click',()=>{if(mode==='wifi')setMode(hasBlaster()?'android':'ir');
+ const list=[...Object.keys(BRANDS).map(b=>({b,name:BRANDS[b].name,sig:()=>encode(BRANDS[b].proto,BRANDS[b].addr,BRANDS[b].keys.power)})),...EXTRA_POWER.map(([a,c],k)=>({x:true,name:`Kandidat lain ${k+1} (NEC ${a.toString(16)}/${c.toString(16)})`,sig:()=>encode('nec',a,c)}))];
+ let i=0;$('#ov').classList.add('show');$('#ovT').textContent='Mencari kode…';
+ const step=()=>{const it=list[i%list.length];$('#ovB').textContent=`${(i%list.length)+1} / ${list.length}`;$('#ovP').textContent=it.name;try{sendIR(it.sig());blink()}catch(e){$('#ovP').textContent=e.message}auto.cur=it;i++};
+ auto={cur:null,iv:setInterval(step,2500)};step()});
+function stopAuto(){if(auto)clearInterval(auto.iv);$('#ov').classList.remove('show')}
+$('#ovYes').addEventListener('click',()=>{const it=auto&&auto.cur;if(it){if(it.x){custom.power=toPronto(it.sig());store.set('custom',custom);renderCus();lcd('KETEMU!','Power disimpan; tombol lain isi via Pronto')}else{brand=it.b;store.set('brand',brand);$('#brandSel').value=brand;brandNote();setModeLabel();lcd('KETEMU!',BRANDS[brand].name)}}stopAuto()});
+$('#ovNo').addEventListener('click',stopAuto);
+
+/* ---------- Kode kustom ---------- */
+$('#cusKey').innerHTML=Object.entries(KEYNAME).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+function renderCus(){const e=Object.keys(custom);$('#cusList').innerHTML=e.length?e.map(k=>`<li><span>${KEYNAME[k]||k}</span><code>${custom[k].slice(0,24).replace(/[<>&]/g,'')}…</code></li>`).join(''):'<li><span class="note">Belum ada kode kustom.</span></li>'}
+renderCus();
+$('#cusKey').addEventListener('change',()=>{$('#cusCode').value=custom[$('#cusKey').value]||''});
+$('#cusSave').addEventListener('click',()=>{try{const c=$('#cusCode').value.trim();pronto(c);custom[$('#cusKey').value]=c;store.set('custom',custom);renderCus();lcd('TERSIMPAN',KEYNAME[$('#cusKey').value]+' kustom')}catch(e){lcd('ERROR',e.message)}});
+$('#cusTest').addEventListener('click',()=>{try{if(mode==='wifi')setMode('ir');sendIR(pronto($('#cusCode').value));blink();lcd('TES KIRIM','Pronto kustom')}catch(e){lcd('ERROR',e.message)}});
+$('#cusDel').addEventListener('click',()=>{delete custom[$('#cusKey').value];store.set('custom',custom);$('#cusCode').value='';renderCus();lcd('DIHAPUS',KEYNAME[$('#cusKey').value])});
+
+/* ---------- Smart TV ---------- */
+const HINT={samsung:'Port 8002 (wss). TV 2014–2015 lama tidak didukung.',lg:'Port 3000. Terima permintaan sambungan di layar TV.',roku:'Port 8060. Juga mendukung tombol YouTube/Netflix.',philips:'Port 1925, model 2011–2015.'};
+const net=store.get('net',null);if(net){$('#netType').value=net.type;$('#netIp').value=net.ip}
+const hint=()=>{$('#netHint').textContent=HINT[$('#netType').value];setModeLabel()};hint();
+$('#netType').addEventListener('change',hint);
+$('#netConn').addEventListener('click',()=>{setMode('wifi');netConnect()});
+$('#netOff').addEventListener('click',()=>{netClose();netStat('Terputus.')});
+
+/* ---------- Makro ---------- */
+let macros=store.get('macros',[]);
+function renderMacros(){$('#macroList').innerHTML=macros.length?macros.map((m,i)=>`<li><span>${m.name.replace(/[<>&]/g,'')}<br><span class="note">${m.keys.map(k=>KEYNAME[k]).join(' → ')}</span></span><span class="btns"><button class="btn" data-play="${i}" style="margin:0">▶</button><button class="btn alt" data-del="${i}" style="margin:0">✕</button></span></li>`).join(''):'<li><span class="note">Belum ada makro.</span></li>'}
+renderMacros();
+$('#recBtn').addEventListener('click',()=>{recording=[];$('#recInfo').textContent='Merekam… tekan tombol di remote.';$('.remote').classList.add('rec-on');lcd('● REKAM','Tekan tombol-tombol')});
+$('#recStop').addEventListener('click',()=>{$('.remote').classList.remove('rec-on');if(!recording||!recording.length){recording=null;$('#recInfo').textContent='Tidak ada tombol direkam.';return}macros.push({name:$('#recName').value.trim()||'Makro '+(macros.length+1),keys:recording});recording=null;store.set('macros',macros);renderMacros();$('#recName').value='';$('#recInfo').textContent='Tersimpan.';lcd('MAKRO','tersimpan')});
+function playMacro(m){lcd('MAKRO ▶',m.name);m.keys.forEach((k,i)=>setTimeout(()=>press(k,true),i*700))}
+$('#macroList').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');if(p)playMacro(macros[+p.dataset.play]);if(d){macros.splice(+d.dataset.del,1);store.set('macros',macros);renderMacros()}});
+$('#macroBtn').addEventListener('click',()=>{if(macros.length)playMacro(macros[macros.length-1]);else{$('#drawer').classList.add('open');$('[data-tab="macro"]').click();$('#drawer').scrollIntoView({behavior:'smooth'})}});
+
+/* ---------- Timer tidur ---------- */
+let sleepT=null,sleepEnd=0;
+function setSleep(min){clearInterval(sleepT);sleepT=null;if(!min){$('#sleepBtn').textContent='SLEEP';lcd('SLEEP OFF','');return}sleepEnd=Date.now()+min*60000;
+ const tick=()=>{const left=Math.ceil((sleepEnd-Date.now())/60000);$('#sleepBtn').textContent='💤'+left+'m';if(Date.now()>=sleepEnd){clearInterval(sleepT);sleepT=null;press('power',true);$('#sleepBtn').textContent='SLEEP';$('#sleepMin').value='0'}};
+ sleepT=setInterval(tick,15000);tick();lcd('SLEEP '+min,'TV mati dalam '+min+' menit')}
+$('#sleepMin').addEventListener('change',e=>setSleep(+e.target.value));
+const SL=[0,15,30,45,60,90,120];
+$('#sleepBtn').addEventListener('click',()=>{const cur=+$('#sleepMin').value,nx=SL[(SL.indexOf(cur)+1)%SL.length];$('#sleepMin').value=String(nx);setSleep(nx)});
+
+/* ---------- Output prefs ---------- */
+['invCh','vib','click'].forEach(id=>{const el=$('#'+id),v=store.get(id,null);if(v!=null)el.checked=v;el.addEventListener('change',()=>store.set(id,el.checked))});
+const rp=store.get('rep',null);if(rp)$('#rep').value=rp;$('#rep').addEventListener('change',e=>store.set('rep',e.target.value));
+$('#bridgeStat').textContent=((window.AndroidIR||window.KLMIR)||{}).transmit?'✓ IR blaster terdeteksi di perangkat ini.':'IR blaster belum terdeteksi di halaman ini.';
+
+window.__klmPress=k=>press(k,true);window.__klmHttpErr=m=>netStat('TV tidak merespons: '+m);
+if(NATIVE&&window.KLMNet.setVolKeys){const vk=$('#volKeys'),v=store.get('volKeys',true);vk.checked=v;vk.addEventListener('change',()=>{store.set('volKeys',vk.checked);window.KLMNet.setVolKeys(vk.checked&&mode!=='ir')})}else{$('#volKeysRow').hidden=true}
+if(NATIVE)$('#httpsNote').hidden=true;
+if(store.get('mode',null)==null&&hasBlaster())mode='android';
+setMode(mode);
+}
+</script>
+</body>
+</html>

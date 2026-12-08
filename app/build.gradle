@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.klm.remote'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.klm.remote'
+        minSdk 21
+        targetSdk 34
+        versionCode 2
+        versionName '1.1'
+    }
+
+    signingConfigs {
+        klm {
+            storeFile file('klm-remote.jks')
+            storePassword 'klmremote2026'
+            keyAlias 'klm'
+            keyPassword 'klmremote2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.klm
+        }
+        debug {
+            signingConfig signingConfigs.klm
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}
